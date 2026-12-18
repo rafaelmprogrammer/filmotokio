@@ -14,6 +14,12 @@ One Maven project with three parts that share the same domain model:
 2. **REST API** (JWT): log in and get a token, create reviews, list a user's reviews, with interactive **Swagger** docs.
 3. **Batch job** (Spring Batch): a scheduled job that exports new films to a CSV file every night.
 
+## 🎥 Demo
+
+![FilmoTokio demo: sign in, add a film, search, rate, review, safe delete and Swagger](docs/filmotokio-demo.gif)
+
+*A 40-second tour. [Watch it in full quality (MP4)](docs/filmotokio-demo.mp4).*
+
 ## 📸 Screenshots
 
 | Film page (score, edit/delete for admins) | Search |

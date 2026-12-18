@@ -1,0 +1,8 @@
+target/
+.env
+uploads/
+batch-output/
+.git/
+.idea/
+.vscode/
+.settings/

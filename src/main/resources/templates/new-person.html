@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/head :: head"></head>
+<body>
+    <div th:replace="fragments/header :: header"></div>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h3 class="card-title mb-4" th:text="${editing} ? 'Editar pessoa' : 'Criar Pessoa'">Criar Pessoa</h3>
+
+                        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+                        <form th:action="@{${formAction}}" th:object="${person}" method="post">
+                            <div class="mb-3">
+                                <label class="form-label">Nome</label>
+                                <input type="text" th:field="*{name}" class="form-control" required />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Apelido</label>
+                                <input type="text" th:field="*{surname}" class="form-control" required />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Tipo</label>
+                                <!-- th:each percorre TypePersonEnum.values() (enviado pelo
+                                     PersonController), gerando uma <option> por valor.
+                                     th:field="*{type}" faz o Thymeleaf converter
+                                     automaticamente a String selecionada de volta para
+                                     o valor do enum, sem código extra. -->
+                                <select th:field="*{type}" class="form-select">
+                                    <option th:each="t : ${types}" th:value="${t}" th:text="${t}"></option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100" th:text="${editing} ? 'Guardar alterações' : 'Criar'">Criar</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="fragments/footer :: footer"></div>
+    <div th:replace="fragments/footer :: scripts"></div>
+</body>
+</html>

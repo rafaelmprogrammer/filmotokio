@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/head :: head"></head>
+<body>
+    <div th:replace="fragments/header :: header"></div>
+
+    <!-- Inspirado no recurso oficial "sign-in" do Bootstrap. -->
+    <main class="form-signin m-auto text-center" style="max-width: 380px;">
+        <!-- name="username"/"password" (sem th:field): este formulário NÃO
+             está ligado a nenhum objeto Java (não há th:object) — é
+             processado diretamente pelo Spring Security, que espera
+             exatamente estes nomes (configurados em WebSecurityConfig,
+             .usernameParameter/.passwordParameter). O POST é interceptado
+             automaticamente pelo Spring Security, nunca chega a passar
+             pelo AuthController. -->
+        <form th:action="@{/login}" method="post">
+            <img th:src="@{/images/tokio.jpg}" class="mb-4 rounded-circle" alt="FilmoTokio" width="72" height="72">
+            <h1 class="h3 mb-3 fw-normal">Iniciar sessão</h1>
+
+            <div th:if="${loginError}" class="alert alert-danger" th:text="${loginError}"></div>
+
+            <!-- form-floating: as etiquetas "flutuam" para cima do campo
+                 assim que o utilizador começa a escrever — marca visual do
+                 template oficial "sign-in". Os campos aparecem "colados"
+                 (sem espaço entre eles) de propósito, tal como no original
+                 (ver static/css/style.css, regras .form-signin input). -->
+            <div class="form-floating">
+                <input type="text" name="username" class="form-control" id="floatingUsername" placeholder="Username" required autofocus>
+                <label for="floatingUsername">Username</label>
+            </div>
+            <div class="form-floating">
+                <input type="password" name="password" class="form-control" id="floatingPassword" placeholder="Password" required>
+                <label for="floatingPassword">Password</label>
+            </div>
+
+            <button class="w-100 btn btn-lg btn-primary mt-3" type="submit">Entrar</button>
+            <p class="mt-4 mb-3 text-muted">FilmoTokio &copy; 2026</p>
+        </form>
+    </main>
+
+    <div th:replace="fragments/footer :: footer"></div>
+    <div th:replace="fragments/footer :: scripts"></div>
+</body>
+</html>

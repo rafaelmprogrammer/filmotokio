@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="fragments/head :: head"></head>
+<body>
+    <div th:replace="fragments/header :: header"></div>
+
+    <div class="container">
+
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${scoreSuccess}" class="alert alert-success" th:text="${scoreSuccess}"></div>
+        <div th:if="${scoreError}" class="alert alert-danger" th:text="${scoreError}"></div>
+        <div th:if="${reviewSuccess}" class="alert alert-success" th:text="${reviewSuccess}"></div>
+        <div th:if="${reviewError}" class="alert alert-danger" th:text="${reviewError}"></div>
+
+        <div class="row">
+            <div class="col-md-4">
+                <img th:if="${film.poster != null}" th:src="@{${film.poster}}" class="img-fluid rounded shadow-sm" alt="Cartaz" />
+                <div th:unless="${film.poster != null}" class="bg-secondary text-white text-center py-5 rounded">
+                    Sem cartaz
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <h2 th:text="${film.title}"></h2>
+                    <!-- Melhoria pós-avaliação: só administradores podem editar ou apagar filmes -->
+                    <div class="d-flex gap-2" sec:authorize="hasRole('ADMIN')">
+                        <a th:href="@{/film/{id}/edit(id=${film.id})}" class="btn btn-sm btn-outline-secondary">Editar</a>
+                        <form th:action="@{/film/{id}/delete(id=${film.id})}" method="post"
+                              onsubmit="return confirm('Apagar este filme? As críticas e pontuações também são apagadas.');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Apagar</button>
+                        </form>
+                    </div>
+                </div>
+                <p class="text-muted">
+                    <span th:text="${film.year}"></span> &middot;
+                    <span th:text="${film.duration} + ' min'"></span>
+                </p>
+                <p th:text="${film.synopsis}"></p>
+
+                <p><strong>Realizador:</strong>
+                    <span th:if="${film.director != null}" th:text="${film.director.name + ' ' + film.director.surname}"></span>
+                    <span th:unless="${film.director != null}">-</span>
+                </p>
+                <p><strong>Fotógrafo:</strong>
+                    <span th:if="${film.photographer != null}" th:text="${film.photographer.name + ' ' + film.photographer.surname}"></span>
+                    <span th:unless="${film.photographer != null}">-</span>
+                </p>
+                <!-- th:each="p, iter : ...": a segunda variável (iter) dá acesso à
+                     posição atual no ciclo. iter.last permite não colocar vírgula
+                     a seguir ao último elemento da lista. -->
+                <p><strong>Guionistas:</strong>
+                    <span th:each="p, iter : ${film.screenwriters}">
+                        <span th:text="${p.name + ' ' + p.surname}"></span><span th:unless="${iter.last}">, </span>
+                    </span>
+                </p>
+                <p><strong>Atores:</strong>
+                    <span th:each="p, iter : ${film.actors}">
+                        <span th:text="${p.name + ' ' + p.surname}"></span><span th:unless="${iter.last}">, </span>
+                    </span>
+                </p>
+                <p><strong>Músicos:</strong>
+                    <span th:each="p, iter : ${film.musicians}">
+                        <span th:text="${p.name + ' ' + p.surname}"></span><span th:unless="${iter.last}">, </span>
+                    </span>
+                </p>
+
+                <!-- #numbers.formatDecimal(valor, 1, 1): utilitário do Thymeleaf,
+                     força sempre 1 casa decimal (ex.: "4.0" em vez de "4",
+                     ou "3.7" em vez de "3.6666666..."). -->
+                <p class="fs-4">
+                    <strong>⭐ <span th:text="${#numbers.formatDecimal(averageScore, 1, 1)}"></span></strong>
+                    <span class="text-muted fs-6">(média de pontuações)</span>
+                </p>
+            </div>
+        </div>
+
+        <hr class="my-4" />
+
+        <!-- Formulário de pontuação: grava através de FilmController.scoreFilm.
+             Só aparece se o utilizador ainda não pontuou este filme; a regra é
+             verificada na base de dados (Score tem o utilizador e uma restrição
+             única user_id + film_id). -->
+        <div class="card shadow-sm mb-4" th:unless="${alreadyScored}">
+            <div class="card-body">
+                <h5 class="card-title">Pontuar este filme</h5>
+                <form th:action="@{/film/{id}/score(id=${film.id})}" method="post" class="d-flex align-items-center gap-2">
+                    <select name="value" class="form-select" style="max-width: 150px;" required>
+                        <option value="">Nota</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">Enviar pontuação</button>
+                </form>
+            </div>
+        </div>
+        <div class="alert alert-info" th:if="${alreadyScored}">
+            Já pontuaste este filme.
+        </div>
+
+        <!-- Formulário de crítica: a submissão passa por FilmController.createReview,
+             que chama a API REST (POST /api/reviews) via RestTemplate — nunca grava
+             diretamente na BD a partir da web, conforme exigido no enunciado. -->
+        <div class="card shadow-sm mb-4" th:unless="${alreadyReviewed}">
+            <div class="card-body">
+                <h5 class="card-title">Escrever uma crítica</h5>
+                <p class="text-muted small">
+                    Esta crítica é gravada através da nossa API REST.
+                </p>
+                <form th:action="@{/film/{id}/review(id=${film.id})}" method="post">
+                    <div class="mb-2">
+                        <input type="text" name="title" class="form-control" placeholder="Título da crítica" required />
+                    </div>
+                    <div class="mb-2">
+                        <textarea name="textReview" class="form-control" rows="3" placeholder="Escreve a tua crítica..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submeter crítica</button>
+                </form>
+            </div>
+        </div>
+        <div class="alert alert-info" th:if="${alreadyReviewed}">
+            Já escreveste uma crítica para este filme.
+        </div>
+
+        <hr class="my-4" />
+
+        <h4>Críticas</h4>
+        <div th:if="${reviews.isEmpty()}" class="text-muted">Ainda não há críticas para este filme.</div>
+        <div class="card shadow-sm mb-3" th:each="review : ${reviews}">
+            <div class="card-body">
+                <h6 class="card-title" th:text="${review.title}"></h6>
+                <p class="card-text" th:text="${review.textReview}"></p>
+                <p class="card-text">
+                    <small class="text-muted">
+                        <span th:text="${review.user.username}"></span> &middot;
+                        <span th:text="${review.date}"></span>
+                    </small>
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <div th:replace="fragments/footer :: footer"></div>
+    <div th:replace="fragments/footer :: scripts"></div>
+</body>
+</html>

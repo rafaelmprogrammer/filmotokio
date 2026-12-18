@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/head :: head"></head>
+<body>
+    <div th:replace="fragments/header :: header"></div>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h3 class="card-title mb-4">Registo de utilizador</h3>
+
+                        <div th:if="${registerSuccess}" class="alert alert-success">
+                            Utilizador registado com sucesso!
+                        </div>
+                        <div th:if="${registerError}" class="alert alert-danger" th:text="${registerError}"></div>
+
+                        <!-- th:object liga este formulário ao objeto User vazio que o
+                             AuthController colocou no model. th:field="*{...}" (dentro
+                             deste form) faz a ligação automática: preenche o name="..."
+                             HTML e, ao submeter, o Spring associa cada valor ao campo
+                             correspondente do User que chega no controller. -->
+                        <form th:action="@{/registo}" th:object="${user}" method="post">
+                            <div class="mb-3">
+                                <label class="form-label">Nome</label>
+                                <input type="text" th:field="*{name}" class="form-control" />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Apelido</label>
+                                <input type="text" th:field="*{surname}" class="form-control" />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Username</label>
+                                <input type="text" th:field="*{username}" class="form-control" required />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" th:field="*{email}" class="form-control" required />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Password</label>
+                                <input type="password" th:field="*{password}" class="form-control" required />
+                            </div>
+
+                            <!-- Este combo só aparece quando o AuthController confirmou
+                                 que quem está a registar é um ADMIN autenticado. Sem
+                                 th:field (não é um campo de User) — recebido à parte no
+                                 controller via @RequestParam("role"). -->
+                            <div class="mb-3" th:if="${isAdmin}">
+                                <label class="form-label">Papel do novo utilizador</label>
+                                <select name="role" class="form-select">
+                                    <option value="USER">USER</option>
+                                    <option value="ADMIN">ADMIN</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100">Registar</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="fragments/footer :: footer"></div>
+    <div th:replace="fragments/footer :: scripts"></div>
+</body>
+</html>

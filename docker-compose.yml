@@ -1,0 +1,43 @@
+# Arranca a base de dados MySQL e a aplicação com um só comando:
+#   docker compose up --build
+# Antes, copia .env.example para .env e preenche DB_PASSWORD e JWT_SECRET.
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: filmotokio
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD no ficheiro .env}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      # 127.0.0.1 força TCP: só fica "healthy" quando o MySQL final aceita ligações
+      # (o servidor temporário da primeira inicialização não abre a porta 3306).
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${DB_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  app:
+    build: .
+    restart: on-failure
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: jdbc:mysql://db:3306/filmotokio?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET no ficheiro .env}
+      DEMO_ADMIN_USERNAME: ${DEMO_ADMIN_USERNAME:-tokioschool}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-tokioschool}
+    volumes:
+      - uploads:/app/uploads
+      - batch-output:/app/batch-output
+
+volumes:
+  db-data:
+  uploads:
+  batch-output:

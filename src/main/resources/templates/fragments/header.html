@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<!--
+    Menu de navegação, inspirado no recurso oficial "navbars" do Bootstrap.
+    O conteúdo do menu muda dinamicamente consoante quem está autenticado,
+    usando as tags sec:authorize/sec:authentication do Thymeleaf (requer o
+    namespace xmlns:sec declarado acima).
+-->
+<nav th:fragment="header" class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center" th:href="@{/}">
+            <img th:src="@{/images/tokio.jpg}" alt="FilmoTokio" width="32" height="32" class="rounded-circle me-2">
+            FilmoTokio
+        </a>
+
+        <!-- Botão "hambúrguer": em ecrãs pequenos, esconde/mostra o menu
+             de baixo (a <div collapse navbar-collapse>). data-bs-toggle/
+             data-bs-target são atributos do Bootstrap JS (carregado no
+             rodapé) que ligam este botão a essa div. -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain"
+                aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarMain">
+            <!-- sec:authorize="isAuthenticated()": só visível com sessão
+                 iniciada, qualquer papel (USER ou ADMIN). -->
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item" sec:authorize="isAuthenticated()">
+                    <a class="nav-link" th:href="@{/new-film}">Novo filme</a>
+                </li>
+                <li class="nav-item" sec:authorize="isAuthenticated()">
+                    <a class="nav-link" th:href="@{/search-film}">Procurar filme</a>
+                </li>
+                <li class="nav-item" sec:authorize="isAuthenticated()">
+                    <a class="nav-link" th:href="@{/new-person}">Criar Pessoa</a>
+                </li>
+                <!-- sec:authorize="hasRole('ADMIN')": só visível a
+                     administradores. Depende diretamente do prefixo
+                     "ROLE_" atribuído em UserDetailsServiceImpl. -->
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link" th:href="@{/registo}">Criar Utilizador</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link" th:href="@{/persons}">Gerir Pessoas</a>
+                </li>
+            </ul>
+            <ul class="navbar-nav align-items-center">
+                <!-- sec:authorize="!isAuthenticated()": o oposto — só
+                     visível a quem NÃO tem sessão iniciada. -->
+                <li class="nav-item" sec:authorize="!isAuthenticated()">
+                    <a class="nav-link" th:href="@{/registo}">Registo</a>
+                </li>
+                <li class="nav-item" sec:authorize="!isAuthenticated()">
+                    <a class="nav-link" th:href="@{/login}">Iniciar sessão</a>
+                </li>
+                <li class="nav-item d-flex align-items-center" sec:authorize="isAuthenticated()">
+                    <img th:src="@{/images/user-profile.png}" alt="Perfil" width="28" height="28" class="rounded-circle me-2">
+                    <!-- sec:authentication="name": mostra o username da
+                         pessoa autenticada, sem o controller precisar de
+                         o passar manualmente para o model. -->
+                    <span class="navbar-text text-light me-3" sec:authentication="name"></span>
+                </li>
+                <!-- Logout é um <form method="post">, não um link <a>: o
+                     Spring Security exige POST por segurança (protege
+                     contra um link malicioso noutra página desconectar
+                     alguém sem querer — proteção CSRF). -->
+                <li class="nav-item" sec:authorize="isAuthenticated()">
+                    <form th:action="@{/logout}" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-outline-light btn-sm">Encerrar sessão</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+</body>
+</html>

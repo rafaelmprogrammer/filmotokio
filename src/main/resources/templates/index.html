@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="fragments/head :: head"></head>
+<body>
+    <div th:replace="fragments/header :: header"></div>
+
+    <div class="container">
+        <div class="p-5 mb-4 bg-white rounded shadow-sm text-center">
+            <h1 class="display-5 fw-bold">Bem-vindo(a) ao FilmoTokio</h1>
+            <p class="col-lg-8 mx-auto fs-5 text-muted">
+                A comunidade dos cinéfilos: descobre, avalia e escreve críticas sobre os teus filmes favoritos.
+            </p>
+
+            <!-- Cumpre o requisito: "os botões correspondentes às
+                 funcionalidades 1 e 2 [registo/login] serão mostrados aos
+                 utilizadores que ainda não iniciaram sessão". Quando
+                 autenticado, esta <div> simplesmente não é renderizada —
+                 o menu (já presente no header) mostra as opções
+                 relevantes em vez destes botões. -->
+            <div sec:authorize="!isAuthenticated()">
+                <a th:href="@{/registo}" class="btn btn-primary btn-lg me-2">Registar</a>
+                <a th:href="@{/login}" class="btn btn-outline-secondary btn-lg">Iniciar sessão</a>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="fragments/footer :: footer"></div>
+    <div th:replace="fragments/footer :: scripts"></div>
+</body>
+</html>

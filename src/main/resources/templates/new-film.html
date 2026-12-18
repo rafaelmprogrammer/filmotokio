@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/head :: head"></head>
+<body>
+    <div th:replace="fragments/header :: header"></div>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h3 class="card-title mb-4" th:text="${editing} ? 'Editar filme' : 'Novo filme'">Novo filme</h3>
+
+                        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+                        <!-- enctype="multipart/form-data" é obrigatório sempre que o
+                             formulário tem <input type="file"> — sem isto, o browser só
+                             enviaria o nome do ficheiro, não o conteúdo. -->
+                        <form th:action="@{${formAction}}" th:object="${film}" method="post" enctype="multipart/form-data">
+
+                            <div class="mb-3">
+                                <label class="form-label">Título</label>
+                                <input type="text" th:field="*{title}" class="form-control" required />
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Ano</label>
+                                    <input type="number" th:field="*{year}" class="form-control" />
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Duração (minutos)</label>
+                                    <input type="number" th:field="*{duration}" class="form-control" />
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Sinopse</label>
+                                <textarea th:field="*{synopsis}" class="form-control" rows="3"></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Cartaz</label>
+                                <input type="file" name="posterFile" class="form-control" accept="image/*" />
+                                <div class="form-text" th:if="${editing and film.poster != null}">Já tem cartaz. Escolhe um ficheiro só se o quiseres substituir.</div>
+                            </div>
+
+                            <!-- A partir daqui, nenhum campo usa th:field: são relações
+                                 com Person (objetos inteiros), não tipos simples que o
+                                 Thymeleaf converta automaticamente sem configuração
+                                 extra. Em vez disso, enviamos apenas os IDs escolhidos,
+                                 e o FilmController vai buscar as Person correspondentes
+                                 antes de gravar o filme. -->
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Realizador</label>
+                                    <select name="directorId" class="form-select">
+                                        <option value="">-- Selecionar --</option>
+                                        <option th:each="p : ${directors}"
+                                                th:selected="${selectedDirectorId == p.id}"
+                                                th:value="${p.id}"
+                                                th:text="${p.name + ' ' + p.surname}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Fotógrafo</label>
+                                    <select name="photographerId" class="form-select">
+                                        <option value="">-- Selecionar --</option>
+                                        <option th:each="p : ${photographers}"
+                                                th:selected="${selectedPhotographerId == p.id}"
+                                                th:value="${p.id}"
+                                                th:text="${p.name + ' ' + p.surname}"></option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- multiple + size="4": permite selecionar vários
+                                 (Ctrl+clique), já visível como lista aberta em vez de
+                                 dropdown fechado. O browser envia vários pares
+                                 screenwriterIds=X&screenwriterIds=Y, que o Spring
+                                 junta automaticamente numa List<Long> no controller. -->
+                            <div class="mb-3">
+                                <label class="form-label">Guionistas (podes selecionar vários)</label>
+                                <select name="screenwriterIds" class="form-select" multiple size="4">
+                                    <option th:each="p : ${screenwriters}"
+                                            th:selected="${selectedScreenwriterIds.contains(p.id)}"
+                                            th:value="${p.id}"
+                                            th:text="${p.name + ' ' + p.surname}"></option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Atores (podes selecionar vários)</label>
+                                <select name="actorIds" class="form-select" multiple size="4">
+                                    <option th:each="p : ${actors}"
+                                            th:selected="${selectedActorIds.contains(p.id)}"
+                                            th:value="${p.id}"
+                                            th:text="${p.name + ' ' + p.surname}"></option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Músicos (podes selecionar vários)</label>
+                                <select name="musicianIds" class="form-select" multiple size="4">
+                                    <option th:each="p : ${musicians}"
+                                            th:selected="${selectedMusicianIds.contains(p.id)}"
+                                            th:value="${p.id}"
+                                            th:text="${p.name + ' ' + p.surname}"></option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100" th:text="${editing} ? 'Guardar alterações' : 'Criar filme'">Criar filme</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="fragments/footer :: footer"></div>
+    <div th:replace="fragments/footer :: scripts"></div>
+</body>
+</html>

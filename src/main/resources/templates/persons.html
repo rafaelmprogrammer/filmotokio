@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/head :: head"></head>
+<body>
+    <div th:replace="fragments/header :: header"></div>
+
+    <!-- Melhoria pós-avaliação: gestão de pessoas (só ADMIN).
+         Uma pessoa associada a filmes não pode ser apagada: primeiro é
+         preciso retirá-la dos filmes (ver PersonService.delete). -->
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="mb-0">Pessoas</h3>
+            <a th:href="@{/new-person}" class="btn btn-primary btn-sm">Criar Pessoa</a>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+        <div th:if="${persons.isEmpty()}" class="alert alert-info">Ainda não há pessoas criadas.</div>
+
+        <div class="table-responsive" th:unless="${persons.isEmpty()}">
+            <table class="table table-striped align-middle">
+                <caption class="visually-hidden">Lista de pessoas, com ações para editar e apagar</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Nome</th>
+                        <th scope="col">Tipo</th>
+                        <th scope="col" class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="p : ${persons}">
+                        <td th:text="${p.name + ' ' + p.surname}"></td>
+                        <td th:text="${p.type}"></td>
+                        <td class="text-end">
+                            <a th:href="@{/person/{id}/edit(id=${p.id})}" class="btn btn-sm btn-outline-secondary">Editar</a>
+                            <form th:action="@{/person/{id}/delete(id=${p.id})}" method="post" class="d-inline"
+                                  onsubmit="return confirm('Apagar esta pessoa?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Apagar</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div th:replace="fragments/footer :: footer"></div>
+    <div th:replace="fragments/footer :: scripts"></div>
+</body>
+</html>

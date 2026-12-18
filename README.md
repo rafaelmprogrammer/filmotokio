@@ -4,7 +4,7 @@
 ![Java 11](https://img.shields.io/badge/Java-11-orange)
 ![Spring Boot 2.6](https://img.shields.io/badge/Spring%20Boot-2.6-6DB33F)
 ![MySQL 8](https://img.shields.io/badge/MySQL-8-4479A1)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: All rights reserved](https://img.shields.io/badge/License-All%20rights%20reserved-lightgrey.svg)](LICENSE)
 
 A film community web app where users discover, rate and review films. Built as the **final project of the Spring Boot specialisation at Tokio School (grade: 20/20)** and improved afterwards for this portfolio.
 
@@ -153,7 +153,7 @@ The version delivered to Tokio School was graded 20/20. For the portfolio I then
 
 ## 📄 License
 
-Released under the [MIT License](LICENSE).
+**All rights reserved.** The code is public so it can be read and evaluated (for example, by recruiters), but it may not be copied, modified, reused or submitted as someone else's work without my written permission. See [LICENSE](LICENSE).
 
 ## 👤 Author
 
